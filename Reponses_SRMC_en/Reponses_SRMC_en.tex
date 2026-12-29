@@ -1,0 +1,135 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={BDF SRMC Challenge},pdfpagemode=UseNone}
+
+\begin{document}
+
+\begin{center}
+{\Large BDF SRMC Challenge}
+\end{center}
+
+\noindent The calculations are in the notebook Calculs\_SRMC\_en.ipynb.
+
+\section*{Exercise 1, question 1}
+
+I calculated the price of each bond, including accrued interest, on 30 November and on 1 December by discounting its future cash flows at the given yield. The daily P\&L is the difference between the two prices, converted into euros at the rates in the Fx tab. The overall duration is the average of the Macaulay durations, weighted by the value of the bonds.
+
+\begin{center}
+\begin{tabular}{llrrr}
+\hline
+ISIN & Currency & Value (€m) & Duration (years) & P\&L (€) \\
+\hline
+KR184275QRT3 & KRW & 7.0 & 0.15 & $+$450 \\
+KR905612MNB7 & KRW & 1.3 & 3.73 & $-$2,439 \\
+KR317408XKD2 & KRW & 0.6 & 5.28 & $-$1,340 \\
+US642951PLA8 & USD & 32.2 & 7.11 & $-$128,858 \\
+US128763VRE4 & USD & 35.1 & 5.61 & $-$201,997 \\
+JP750291TCY6 & JPY & 5.7 & 0.43 & $-$777 \\
+JP483716JWM1 & JPY & 11.4 & 0.54 & $-$1,039 \\
+JP296540KSP9 & JPY & 2,699.9 & 9.50 & $+$403,819 \\
+FR871324DHF5 & EUR & 167.7 & 11.72 & $+$806,076 \\
+FR564802ZLX7 & EUR & 1,560.0 & 0.23 & $+$40,296 \\
+DE219675BQN2 & EUR & 101.3 & 1.26 & $+$21,962 \\
+DE738149RGM8 & EUR & 48.1 & 9.92 & $-$30,241 \\
+ES405863YTP4 & EUR & 531.5 & 4.51 & $+$951,828 \\
+IT952781CVD6 & EUR & 19.8 & 7.85 & $+$39,454 \\
+IT163497NJK3 & EUR & 41.3 & 2.22 & $+$39,383 \\
+GB826350FWS1 & GBP & 22.8 & 1.33 & $+$4,052 \\
+GB591248HLE9 & GBP & 6.7 & 1.53 & $+$370 \\
+\hline
+Total & & 5,292.5 & \textbf{5.99} & $\mathbf{+}$\textbf{1,941,001} \\
+\hline
+\end{tabular}
+\end{center}
+
+The portfolio gained €1,941,001 on the day and its duration is 5.99 years (modified duration: 5.88). The totals are calculated before rounding. The file gives only one exchange rate per currency, so currency effects are not included. Most of the gain came from two bonds, ES405863YTP4 and FR871324DHF5, whose yields fell by about 4 basis points.
+
+\section*{Exercise 1, question 2}
+
+No, my colleague's reasoning overlooks the passage of time. The rise in yield does push the price down. But this is a zero-coupon bond that matures on 22 February 2027, and on 1 December there are 83 days left to wait instead of 84. Being one day closer to maturity pushes the price up.
+
+\begin{center}
+\begin{tabular}{lr}
+\hline
+One day closer to maturity, at the previous day's yield & $+$€119,625 \\
+Rise in yield from 2.8385\% to 2.8615\% & $-$€79,329 \\
+\hline
+Daily P\&L & $+$€40,296 \\
+\hline
+\end{tabular}
+\end{center}
+
+The bond is very short-dated, so a rise of 2.3 basis points costs little. It would have taken a rise of about 3.5 basis points to turn the P\&L negative.
+
+\newpage
+\section*{Exercise 2, question 1}
+
+I calculated the 229 daily returns from the Perf tab, so the VaR and the ES are one-day measures. I assume that the ``reserve portfolio'' is the benchmark.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+ & Portfolio & Benchmark & Difference (points) \\
+\hline
+99\% historical VaR & 0.68\% & 1.92\% & $-$1.24 \\
+95\% parametric ES & 2.42\% & 2.61\% & $-$0.19 \\
+\hline
+\multicolumn{4}{l}{\emph{Without 5 February and 17 September}} \\
+99\% historical VaR & 0.60\% & 1.13\% & $-$0.53 \\
+95\% parametric ES & 0.52\% & 1.16\% & $-$0.64 \\
+\hline
+\end{tabular}
+\end{center}
+
+The two measures do not tell the same story. According to the VaR, the benchmark is almost three times as risky as the portfolio, whereas according to the ES they are almost level.
+
+This is mainly due to two trading days: both series lose about 10\% on 5 February and gain about 14.5\% on 17 September. For bonds, this looks more like money being withdrawn and then paid in than like market moves. These two days account for 95\% of the portfolio's variance, and so for most of its ES. Normality is rejected (Jarque-Bera test), even without them.
+
+The VaR is fragile too, because it depends only on the few worst days. If just one of the three worst is removed, the benchmark's VaR falls from 1.92\% to 1.13\%. Also, the difference between the two VaRs is not the VaR of the difference in returns, which is 0.89\%.
+
+Without 5 February and 17 September, the two measures agree and the portfolio is about half as risky as the benchmark. That is what I would answer, but these two dates must be checked before the raw figures are used.
+
+\section*{Exercise 2, question 2}
+
+No, the portfolio tracks its benchmark poorly and has almost always been behind it.
+
+The tracking error is 7.5\% a year with daily returns, and still 1.6\% with rolling 21-day returns, where some of the differences cancel out. This is high for a benchmarked portfolio. The question does not set a limit, but the ECB, for example, reports average tracking errors of 0.05\% to 0.4\% for its US dollar portfolios\footnote{ECB, Economic Bulletin 7/2019, \href{https://www.ecb.europa.eu/press/economic-bulletin/articles/2019/html/ecb.ebart201907_01~c2ae75e217.en.html}{\emph{Trends in central banks' foreign currency reserves and the case of the ECB}}, Chart 5 (2006-2018).}.
+
+\begin{center}
+\includegraphics[width=0.75\textwidth]{benchmark_gap.png}
+\end{center}
+
+Since 2 January, the portfolio has been behind the benchmark on 224 of 229 trading days, and it was still 2.5 points behind on 23 November. It finishes ahead only because of the last trading day, when the benchmark lost 3.05\%.
+
+The correlation of daily returns is 0.93, but this is mainly due to 5 February and 17 September. Without these two days, it is only 0.55.
+
+\newpage
+\section*{Exercise 3}
+
+I would recommend Equity\_Banger.
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+ & Equity\_Banger & Equity\_Chad \\
+\hline
+Performance & $+$1.95\% & $+$1.95\% \\
+Annualised volatility & 17.2\% & 17.8\% \\
+Sharpe ratio (zero risk-free rate) & 0.21 & 0.21 \\
+Maximum drawdown & $-$12.3\% & $-$17.1\% \\
+\hline
+\end{tabular}
+\end{center}
+
+The two funds have the same performance and almost the same Sharpe ratio, so these criteria cannot decide between them. However, Equity\_Chad fell by up to 17.1\% from its peak, compared with 12.3\% for Equity\_Banger. For the same performance, I prefer the fund that fell less.
+
+\begin{center}
+\includegraphics[width=0.8\textwidth]{funds_base100.png}
+\end{center}
+
+This choice remains fragile: we have less than eleven months of data and do not know the fees. For the same initial investment, the two funds have exactly the same daily changes in euros, just in a different order. Equity\_Chad was the calmer fund until mid-June, but it has been the more volatile one since then (24\% against 15\%). There is no guarantee that Equity\_Banger will fall less in the future.
+
+\end{document}
